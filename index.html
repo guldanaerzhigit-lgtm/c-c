@@ -52,6 +52,6 @@ $("beamGroup").addEventListener("dragover",e=>e.preventDefault());$("beamGroup")
 $("remove").onclick=()=>{placed.pop();render()};$("clear").onclick=()=>{placed=[];render()};
 $("verify").onclick=()=>{const mass=placed.reduce((a,b)=>a+b,0),target=objects[selected].mass;if(mass===target){done[selected]=String(target);toast("Дұрыс! Таразы тепе-теңдікте. Жарайсың!");render()}else toast(mass<target?"Таразының сол жағы жеңіл. Тағы гір қос.":"Сол жақ табақша ауыр. Бір гірді алып таста.")};
 document.querySelectorAll(".page").forEach(b=>b.onclick=()=>{page=+b.dataset.page;selected=page===0?0:1;placed=[];render()});
-$("tasks").addEventListener("click",e=>{const card=e.target.closest(".task");if(card){const i=[...$("tasks").children].indexOf(card);if(i>=0){selected=i;placed=[];render()}}});
+$("tasks").querySelectorAll(".object-card").forEach((card,i)=>card.onclick=()=>{selected=i;placed=[];render()});
 render();
 </script></body></html>
