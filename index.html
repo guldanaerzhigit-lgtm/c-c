@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f4f7fb">
+<title>Весы равновесия — интерактивная лаборатория</title>
+<style>
+:root{--ink:#17243a;--muted:#718096;--blue:#4263eb;--sky:#eaf0ff;--gold:#e7a83e;--green:#15966a;--red:#d95b62;--line:#e5eaf2}
+*{box-sizing:border-box}body{margin:0;background:#f4f7fb;color:var(--ink);font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px max(18px,calc((100% - 1120px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:17px}.logo{width:42px;height:42px;border-radius:13px;background:#edf1ff;display:grid;place-items:center;font-size:25px}
+.pill{border-radius:30px;background:#eef2ff;color:#4157c7;padding:7px 12px;font-size:12px;font-weight:700}
+main{max-width:1120px;margin:28px auto;padding:0 18px 50px}.intro{display:flex;justify-content:space-between;align-items:end;gap:18px;margin-bottom:20px}.eyebrow{color:var(--blue);font-weight:800;font-size:11px;letter-spacing:1.4px;text-transform:uppercase}h1{font-size:clamp(25px,4vw,36px);line-height:1.12;margin:6px 0 8px;letter-spacing:-1px}.sub{color:var(--muted);margin:0;max-width:650px}.score{background:#fff;border:1px solid var(--line);padding:10px 15px;border-radius:14px;white-space:nowrap;font-weight:800}.score span{color:var(--blue)}
+.layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(260px,.85fr);gap:18px}.panel{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 8px 26px #263b5b08}.stage{padding:18px}.stage-top{display:flex;align-items:center;justify-content:space-between;gap:12px}.stage-top h2,.side h2{font-size:16px;margin:0}.level{font-size:12px;color:var(--muted);font-weight:700}.mission{margin:15px 0 4px;background:#f6f8ff;border:1px solid #e8edff;border-radius:14px;padding:13px 15px}.mission b{display:block;margin-bottom:3px}.mission p{margin:0;color:#586780;font-size:13px}
+.scale-area{height:340px;position:relative;overflow:hidden;margin:8px 0 4px;background:radial-gradient(ellipse at 50% 90%,#f0f3f9 0,transparent 64%);border-radius:15px}
+.scale{position:absolute;inset:0;max-width:610px;margin:auto}.post{position:absolute;left:50%;bottom:38px;transform:translateX(-50%);width:20px;height:222px;background:linear-gradient(90deg,#8b96a9,#d6dce6 45%,#7e899c);border-radius:8px 8px 2px 2px;box-shadow:0 3px 5px #17243a22}.foot{position:absolute;bottom:27px;left:50%;transform:translateX(-50%);width:260px;height:20px;border-radius:50%;background:linear-gradient(#657188,#25334b);box-shadow:0 7px 0 #dce2eb}
+.pivot{position:absolute;left:50%;top:62px;transform:translateX(-50%);width:0;height:0;border-left:18px solid transparent;border-right:18px solid transparent;border-bottom:27px solid #69758a}
+.beam{position:absolute;top:76px;left:9%;width:82%;height:13px;border-radius:12px;background:linear-gradient(#aab4c4,#647187);transform-origin:50% 50%;transition:transform .45s cubic-bezier(.2,.8,.2,1);box-shadow:0 3px 4px #26364a30}
+.beam:before{content:"";position:absolute;left:50%;top:-7px;transform:translateX(-50%);width:18px;height:25px;border-radius:7px;background:#59677d}
+.hanger{position:absolute;top:87px;width:2px;height:130px;background:#aab3c1;transform-origin:top;transition:transform .45s}.hanger.left{left:17%}.hanger.right{right:17%}
+.pan{position:absolute;top:211px;width:34%;height:72px;border-bottom:9px solid #4d5a70;border-radius:0 0 50% 50%;display:flex;align-items:flex-end;justify-content:center;gap:4px;padding-bottom:8px;transition:transform .45s}
+.pan:before{content:"";position:absolute;bottom:-10px;width:100%;height:16px;border-radius:50%;background:linear-gradient(#9da8b9,#58667b);z-index:0}.pan.left{left:0}.pan.right{right:0}
+.pan-content{z-index:1;display:flex;align-items:end;justify-content:center;gap:3px;flex-wrap:wrap;max-width:100%;min-height:35px}
+.weight-mini{width:25px;height:36px;border-radius:7px 7px 4px 4px;background:linear-gradient(90deg,#738198,#d1d9e4 45%,#69778d);border:1px solid #718097;color:#fff;font-size:9px;font-weight:800;display:grid;place-items:center;box-shadow:0 2px 3px #26364a30}
+.object{width:54px;height:58px;border-radius:9px 9px 5px 5px;background:linear-gradient(135deg,#e8ad50,#b66e22);border:2px solid #a96c2d;display:grid;place-items:center;font-size:28px;box-shadow:inset -7px -5px 0 #8b531d20}
+.readout{text-align:center;font-size:13px;color:var(--muted);min-height:24px}.readout strong{color:var(--ink)}
+.controls{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
+button{border:0;border-radius:11px;padding:10px 14px;font:inherit;font-weight:750;cursor:pointer;transition:.18s}button:active{transform:scale(.97)}.primary{background:var(--blue);color:white}.secondary{background:#eef2f8;color:#34445e}.success{background:#e7f7f0;color:#087b53}
+.side{padding:18px}.side h2{margin-bottom:5px}.hint{font-size:12px;color:var(--muted);margin:0 0 14px}.weights{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.weight{min-height:72px;background:#f7f9fc;border:1px solid var(--line);border-radius:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;touch-action:none;user-select:none;cursor:grab}.weight:active{cursor:grabbing}.weight-shape{width:25px;height:27px;border-radius:7px 7px 4px 4px;background:linear-gradient(90deg,#718097,#d2d9e4 50%,#718097);border:1px solid #718097;box-shadow:0 2px 3px #26364a20}.weight b{font-size:12px}.weight small{color:var(--muted);font-size:10px}
+.drop-note{margin-top:14px;padding:12px;background:#fff8e9;border-radius:12px;color:#805b21;font-size:12px}.items{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:15px}.item{border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 4px;text-align:center;cursor:pointer}.item.active{border-color:var(--blue);background:#f0f3ff;box-shadow:0 0 0 2px #4263eb18}.item .emoji{font-size:24px;display:block}.item small{font-size:11px;color:var(--muted)}
+.bottom{margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:18px}.info{padding:16px 18px}.info h3{margin:0 0 6px;font-size:14px}.info p{margin:0;color:var(--muted);font-size:12px}.status{font-weight:800;color:var(--blue)}.progress{height:7px;border-radius:10px;background:#edf1f6;overflow:hidden;margin-top:10px}.progress i{display:block;height:100%;background:var(--blue);width:0;transition:width .3s}
+.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);opacity:0;background:#17243a;color:white;padding:12px 18px;border-radius:13px;z-index:20;transition:.25s;pointer-events:none;text-align:center;max-width:90%}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:760px){main{margin:20px auto}.layout{grid-template-columns:1fr}.intro{align-items:start}.score{font-size:12px;padding:8px}.scale-area{height:300px}.beam{top:66px}.pivot{top:52px}.hanger{top:77px;height:112px}.pan{top:188px}.post{height:200px}.bottom{grid-template-columns:1fr}.side{order:2}}
+@media(max-width:390px){.scale-area{height:270px}.pan{top:174px}.hanger{height:98px}.post{height:185px}.beam{top:59px}.pivot{top:45px}.pan{width:37%}.hanger.left{left:15%}.hanger.right{right:15%}.items{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">⚖️</div><div>Весы равновесия<div style="font-size:11px;color:#8490a3;font-weight:600">Интерактивная лаборатория</div></div></div><div class="pill">УЧЕБНЫЙ РЕЖИМ</div></header>
+<main>
+<section class="intro"><div><div class="eyebrow">Физика · Измерение массы</div><h1>Найди равновесие!</h1><p class="sub">Перетаскивай гири на левую чашу и узнай массу предмета. Попробуй стать настоящим исследователем!</p></div><div class="score">⭐ Баллы: <span id="score">0</span></div></section>
+<div class="layout">
+<section class="panel stage">
+<div class="stage-top"><h2>Лабораторные весы</h2><span class="level" id="level">Задание 1 из 5</span></div>
+<div class="mission"><b id="missionTitle">Сколько весит предмет?</b><p id="missionText">Добавляй гири на левую чашу, пока весы не уравновесятся с предметом справа.</p></div>
+<div class="scale-area"><div class="scale">
+<div class="pivot"></div><div class="beam" id="beam"></div><div class="hanger left" id="hangerL"></div><div class="hanger right" id="hangerR"></div>
+<div class="pan left"><div class="pan-content" id="leftPan"></div></div>
+<div class="pan right"><div class="pan-content" id="rightPan"><div class="object" id="object">📦</div></div></div>
+<div class="post"></div><div class="foot"></div>
+</div></div>
+<div class="readout" id="readout">На левой чаше: <strong>0 г</strong> · На правой: <strong>?</strong></div>
+<div class="controls"><button class="secondary" id="undo">↶ Убрать гирю</button><button class="secondary" id="reset">⟲ Сбросить</button><button class="primary" id="check">Проверить равновесие</button></div>
+</section>
+<aside class="panel side">
+<h2>Набор гирь</h2><p class="hint">Нажми или перетащи гирю на левую чашу</p>
+<div class="weights" id="weights"></div>
+<div class="drop-note">💡 Совет: гири можно складывать. Например, 20 г + 10 г = 30 г.</div>
+<h2 style="margin-top:20px">Предметы</h2><p class="hint">Выбери, что будем взвешивать</p>
+<div class="items" id="items">
+<div class="item active" data-item="box"><span class="emoji">📦</span><small>Коробка</small></div>
+<div class="item" data-item="glass"><span class="emoji">🥛</span><small>Стакан</small></div>
+<div class="item" data-item="pencil"><span class="emoji">✏️</span><small>Карандаш</small></div>
+</div>
+</aside>
+</div>
+<div class="bottom">
+<div class="panel info"><h3>📘 Как это работает?</h3><p>Равновесие наступает, когда масса на обеих чашах одинаковая. Масса измеряется в граммах (г). Подбери гири так, чтобы стрелка весов встала ровно.</p></div>
+<div class="panel info"><h3>Твой прогресс <span class="status" id="progressText">0 / 5</span></h3><p>Выполни задания, чтобы набрать баллы и перейти на следующий уровень.</p><div class="progress"><i id="progressBar"></i></div></div>
+</div>
+</main><div class="toast" id="toast"></div>
+<script>
+const values=[1,2,5,10,20,50,100], icons={box:"📦",glass:"🥛",pencil:"✏️"}, names={box:"Коробка",glass:"Стакан",pencil:"Карандаш"};
+const tasks=[{mass:37,item:"box"},{mass:65,item:"glass"},{mass:24,item:"pencil"},{mass:82,item:"box"},{mass:53,item:"glass"}];
+let taskIndex=0,placed=[],score=0,solved=0,activeItem="box",dragValue=null;
+const $=id=>document.getElementById(id);
+function toast(t){$("toast").textContent=t;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),1900)}
+function total(){return placed.reduce((a,b)=>a+b,0)}
+function render(){
+$("weights").innerHTML=values.map(v=>'<div class="weight" data-value="'+v+'" role="button" aria-label="Гиря '+v+' граммов"><div class="weight-shape"></div><b>'+v+' г</b><small>Добавить</small></div>').join("");
+$("weights").querySelectorAll(".weight").forEach(el=>{
+el.addEventListener("click",()=>add(+el.dataset.value));
+el.addEventListener("pointerdown",e=>{dragValue=+el.dataset.value;el.setPointerCapture(e.pointerId)});
+el.addEventListener("pointerup",e=>{if(dragValue!==null){const r=$("leftPan").getBoundingClientRect();if(e.clientX>r.left-55&&e.clientX<r.right+55&&e.clientY>r.top-65&&e.clientY<r.bottom+50)add(dragValue);dragValue=null}});
+});
+$("leftPan").innerHTML=placed.map(v=>'<div class="weight-mini">'+v+'</div>').join("");
+$("rightPan").innerHTML='<div class="object">'+icons[activeItem]+'</div>';
+$("readout").innerHTML='На левой чаше: <strong>'+total()+' г</strong> · На правой: <strong>?</strong>';
+$("beam").style.transform='rotate('+Math.max(-10,Math.min(10,(total()-tasks[taskIndex].mass)*.17))+'deg)';
+$("hangerL").style.transform='rotate('+Math.max(-10,Math.min(10,(total()-tasks[taskIndex].mass)*.17))+'deg)';
+$("hangerR").style.transform=$("hangerL").style.transform;
+$("level").textContent='Задание '+(taskIndex+1)+' из '+tasks.length;
+$("progressText").textContent=solved+' / '+tasks.length;
+$("progressBar").style.width=(solved/tasks.length*100)+'%';
+$("score").textContent=score;
+}
+function add(v){if(solved===tasks.length)return;placed.push(v);render()}
+function loadTask(){activeItem=tasks[taskIndex].item;document.querySelectorAll(".item").forEach(x=>x.classList.toggle("active",x.dataset.item===activeItem));$("missionTitle").textContent="Определи массу: "+names[activeItem].toLowerCase();$("missionText").textContent="Добавляй гири на левую чашу, пока весы не уравновесятся с предметом справа.";placed=[];render()}
+$("check").onclick=()=>{const diff=total()-tasks[taskIndex].mass;if(diff===0){score+=10;solved++;toast("Отлично! Равновесие найдено. +10 баллов 🎉");if(solved===tasks.length){$("missionTitle").textContent="Все задания выполнены!";$("missionText").textContent="Ты отлично справился! Набрано "+score+" баллов из 50."; $("level").textContent="Завершено";$("check").textContent="Начать заново";$("check").onclick=restart;return}taskIndex++;loadTask()}else if(diff<0)toast("Левая чаша легче на "+Math.abs(diff)+" г. Добавь гири.");else toast("Левая чаша тяжелее на "+diff+" г. Убери лишние гири.")};
+function restart(){taskIndex=0;solved=0;score=0;$("check").textContent="Проверить равновесие";$("check").onclick=checkCurrent;loadTask()}
+function checkCurrent(){const d=total()-tasks[taskIndex].mass;if(d===0){score+=10;solved++;if(solved===tasks.length){$("missionTitle").textContent="Все задания выполнены!";$("missionText").textContent="Ты отлично справился! Набрано "+score+" баллов из 50."; $("level").textContent="Завершено";$("check").textContent="Начать заново";$("check").onclick=restart;render();toast("Победа! +10 баллов 🎉");return}taskIndex++;loadTask();toast("Верно! +10 баллов 🎉")}else toast(d<0?"Добавь ещё "+(-d)+" г":"Убери "+d+" г");render()}
+$("undo").onclick=()=>{placed.pop();render()};$("reset").onclick=()=>{placed=[];render()};
+document.querySelectorAll(".item").forEach(el=>el.onclick=()=>{activeItem=el.dataset.item;document.querySelectorAll(".item").forEach(x=>x.classList.toggle("active",x===el));$("object").textContent=icons[activeItem]});
+$("check").onclick=checkCurrent;
+loadTask();
+</script>
+</body></html>
